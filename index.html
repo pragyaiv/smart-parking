@@ -1,9 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Smart Parking Slot Detector</title>
 
 <style>
@@ -14,16 +14,15 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #eef3f8;
-    color: #1e293b;
+    background: linear-gradient(135deg, #e0f2fe, #fce7f3, #ede9fe);
+    color: #26324a;
 }
 
-/* Header */
 header {
-    background: #12345a;
+    background: linear-gradient(120deg, #4338ca, #0891b2);
     color: white;
     text-align: center;
-    padding: 30px 15px;
+    padding: 35px 15px;
 }
 
 header h1 {
@@ -35,88 +34,116 @@ header p {
     margin-bottom: 0;
 }
 
-/* Main content */
 .container {
-    max-width: 950px;
+    max-width: 1000px;
     margin: auto;
     padding: 25px 15px;
 }
 
-/* Availability */
 .summary {
     background: white;
-    padding: 20px;
+    padding: 22px;
+    border-radius: 16px;
     text-align: center;
-    border-radius: 12px;
     margin-bottom: 25px;
+    box-shadow: 0 5px 15px #64748b22;
 }
 
 .summary h2 {
-    color: #12345a;
+    color: #4338ca;
 }
 
 #available {
-    color: #15803d;
+    color: #059669;
 }
 
-/* Parking slots */
 .slots {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 20px;
 }
 
 .slot {
     background: white;
+    padding: 24px 18px;
+    border-radius: 16px;
     text-align: center;
-    padding: 25px 15px;
-    border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 5px 15px #64748b22;
+    border-top: 6px solid #06b6d4;
+}
+
+.slot:nth-child(2) {
+    border-top-color: #8b5cf6;
+}
+
+.slot:nth-child(3) {
+    border-top-color: #ef4444;
 }
 
 .slot h2 {
-    color: #12345a;
+    color: #4338ca;
 }
 
 .status {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: bold;
 }
 
 .free {
-    color: #16a34a;
+    color: #059669;
 }
 
 .occupied {
     color: #dc2626;
 }
 
+.blocked {
+    color: #7c3aed;
+}
+
+select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin: 12px 0;
+    background: #f8fafc;
+    font-size: 15px;
+}
+
 button {
-    background: #12345a;
+    background: linear-gradient(120deg, #4f46e5, #0891b2);
     color: white;
     border: none;
-    padding: 12px 22px;
-    border-radius: 7px;
+    padding: 12px 20px;
+    border-radius: 8px;
     font-size: 15px;
     cursor: pointer;
 }
 
 button:hover {
-    background: #2563eb;
+    opacity: 0.85;
 }
 
 button:disabled {
-    background: #999;
+    background: #94a3b8;
     cursor: not-allowed;
 }
 
-/* Parking map */
+.timer {
+    font-size: 18px;
+    font-weight: bold;
+    color: #d97706;
+    margin: 12px 0;
+}
+
 .map {
     background: white;
     margin-top: 30px;
     padding: 25px 15px;
     text-align: center;
-    border-radius: 12px;
+    border-radius: 16px;
+    box-shadow: 0 5px 15px #64748b22;
 }
 
 .parking-layout {
@@ -128,36 +155,48 @@ button:disabled {
 }
 
 .map-slot {
-    min-width: 110px;
+    min-width: 115px;
     padding: 22px 12px;
-    border-radius: 10px;
+    border-radius: 12px;
     font-weight: bold;
 }
 
 .map-free {
-    background: #dcfce7;
-    color: #166534;
-    border: 2px solid #16a34a;
+    background: #d1fae5;
+    color: #047857;
+    border: 2px solid #10b981;
 }
 
-.map-occupied {
-    background: #fee2e2;
-    color: #991b1b;
-    border: 2px solid #dc2626;
+.map-booked {
+    background: #fef3c7;
+    color: #92400e;
+    border: 2px solid #f59e0b;
+}
+
+.map-blocked {
+    background: #ede9fe;
+    color: #6d28d9;
+    border: 2px solid #8b5cf6;
 }
 
 #message {
     font-weight: bold;
-    color: #12345a;
+    color: #4338ca;
     margin-top: 20px;
 }
 
 footer {
-    background: #12345a;
+    background: #312e81;
     color: white;
     text-align: center;
-    padding: 18px;
+    padding: 20px;
     margin-top: 30px;
+}
+
+@media (max-width: 500px) {
+    header h1 {
+        font-size: 23px;
+    }
 }
 </style>
 </head>
@@ -177,46 +216,69 @@ footer {
         <p>Total Parking Slots: 3</p>
     </div>
 
-    <h2>Available Parking Slots</h2>
+    <h2>Choose Your Parking Slot</h2>
 
     <div class="slots">
 
-        <!-- Slot 1 -->
+        <!-- SLOT 1 -->
         <div class="slot">
             <h2>Slot 1</h2>
-            <p class="status free" id="status1">
-                ● FREE
-            </p>
+            <p class="status free" id="status1">● FREE</p>
+
+            <label for="duration1">Select Parking Duration</label>
+
+            <select id="duration1">
+                <option value="1800">30 Minutes</option>
+                <option value="3600">1 Hour</option>
+                <option value="7200">2 Hours</option>
+                <option value="10800">3 Hours</option>
+            </select>
+
             <button id="button1" onclick="bookSlot(1)">
                 Book Now
             </button>
+
+            <div class="timer" id="timer1"></div>
         </div>
 
-        <!-- Slot 2 -->
+        <!-- SLOT 2 -->
         <div class="slot">
             <h2>Slot 2</h2>
-            <p class="status free" id="status2">
-                ● FREE
-            </p>
+            <p class="status free" id="status2">● FREE</p>
+
+            <label for="duration2">Select Parking Duration</label>
+
+            <select id="duration2">
+                <option value="1800">30 Minutes</option>
+                <option value="3600">1 Hour</option>
+                <option value="7200">2 Hours</option>
+                <option value="10800">3 Hours</option>
+            </select>
+
             <button id="button2" onclick="bookSlot(2)">
                 Book Now
             </button>
+
+            <div class="timer" id="timer2"></div>
         </div>
 
-        <!-- Slot 3 -->
+        <!-- SLOT 3 -->
         <div class="slot">
             <h2>Slot 3</h2>
-            <p class="status occupied" id="status3">
-                ● OCCUPIED
+            <p class="status blocked" id="status3">
+                ● BLOCKED
             </p>
+
+            <p>This parking slot is blocked.</p>
+
             <button disabled>
-                Not Available
+                Blocked
             </button>
         </div>
 
     </div>
 
-    <!-- Parking Guidance Map -->
+    <!-- PARKING MAP -->
     <div class="map">
 
         <h2>Parking Guidance Map</h2>
@@ -233,8 +295,8 @@ footer {
                 Slot 2<br>FREE
             </div>
 
-            <div class="map-slot map-occupied" id="map3">
-                Slot 3<br>OCCUPIED
+            <div class="map-slot map-blocked" id="map3">
+                Slot 3<br>BLOCKED
             </div>
 
         </div>
@@ -242,7 +304,7 @@ footer {
         <p>ENTRY → PARKING AREA → EXIT</p>
 
         <p id="message">
-            Welcome! Please select a free parking slot.
+            Welcome! Select a free parking slot.
         </p>
 
     </div>
@@ -256,64 +318,133 @@ footer {
 
 <script>
 
-// Initial booking status
-let booked = [false, false, false];
+// Each slot has its own countdown
+let bookedUntil = [0, 0, 0];
 
-// Booking function
+// Book a parking slot
 function bookSlot(slot) {
 
-    if (booked[slot - 1]) {
+    let duration = Number(
+        document.getElementById("duration" + slot).value
+    );
+
+    if (bookedUntil[slot - 1] > Date.now()) {
         return;
     }
 
-    // Mark selected slot as booked
-    booked[slot - 1] = true;
+    // Set booking expiry time
+    bookedUntil[slot - 1] =
+        Date.now() + duration * 1000;
 
-    // Change slot status
-    document.getElementById("status" + slot).innerHTML =
+    document.getElementById("status" + slot).textContent =
         "● BOOKED";
 
     document.getElementById("status" + slot).className =
         "status occupied";
 
-    // Disable booking button
-    document.getElementById("button" + slot).innerHTML =
-        "Booked";
-
     document.getElementById("button" + slot).disabled =
         true;
 
-    // Update parking map
+    document.getElementById("button" + slot).textContent =
+        "Booked";
+
+    document.getElementById("duration" + slot).disabled =
+        true;
+
     document.getElementById("map" + slot).innerHTML =
         "Slot " + slot + "<br>BOOKED";
 
     document.getElementById("map" + slot).className =
-        "map-slot map-occupied";
+        "map-slot map-booked";
 
-    // Booking confirmation
-    document.getElementById("message").innerHTML =
-        "Booking Successful! Your Slot " + slot + " is confirmed.";
+    document.getElementById("message").textContent =
+        "Booking confirmed for Slot " + slot + "!";
 
-    // Update available slot count
+    updateTimers();
     updateAvailability();
 }
 
-// Availability function
+// Display countdown for both slots
+function updateTimers() {
+
+    for (let slot = 1; slot <= 2; slot++) {
+
+        let remaining = Math.max(
+            0,
+            Math.ceil((bookedUntil[slot - 1] - Date.now()) / 1000)
+        );
+
+        if (remaining > 0) {
+
+            let hours = Math.floor(remaining / 3600);
+            let minutes = Math.floor((remaining % 3600) / 60);
+            let seconds = remaining % 60;
+
+            let display =
+                String(hours).padStart(2, "0") + ":" +
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+
+            document.getElementById("timer" + slot).textContent =
+                "Time Remaining: " + display;
+
+        } else if (bookedUntil[slot - 1] !== 0) {
+
+            // Booking has ended: release the slot
+            bookedUntil[slot - 1] = 0;
+
+            document.getElementById("status" + slot).textContent =
+                "● FREE";
+
+            document.getElementById("status" + slot).className =
+                "status free";
+
+            document.getElementById("button" + slot).disabled =
+                false;
+
+            document.getElementById("button" + slot).textContent =
+                "Book Now";
+
+            document.getElementById("duration" + slot).disabled =
+                false;
+
+            document.getElementById("timer" + slot).textContent =
+                "Booking time completed";
+
+            document.getElementById("map" + slot).innerHTML =
+                "Slot " + slot + "<br>FREE";
+
+            document.getElementById("map" + slot).className =
+                "map-slot map-free";
+
+            document.getElementById("message").textContent =
+                "Slot " + slot + " is now free again.";
+        }
+    }
+
+    updateAvailability();
+}
+
+// Update available parking count
 function updateAvailability() {
 
     let count = 0;
 
     for (let i = 0; i < 2; i++) {
-
-        if (booked[i] == false) {
-            count++;
+        if (bookedUntil[i] > Date.now()) {
+            continue;
         }
-
+        count++;
     }
 
-    document.getElementById("available").innerHTML =
+    document.getElementById("available").textContent =
         count + " Slots Available";
 }
+
+// Refresh countdown every second
+setInterval(updateTimers, 1000);
+
+updateAvailability();
 
 </script>
 

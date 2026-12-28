@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Parking Slot Detector</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef3f8;
+    color: #1e293b;
+}
+
+/* Header */
+header {
+    background: #12345a;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+/* Main content */
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 25px 15px;
+}
+
+/* Availability */
+.summary {
+    background: white;
+    padding: 20px;
+    text-align: center;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.summary h2 {
+    color: #12345a;
+}
+
+#available {
+    color: #15803d;
+}
+
+/* Parking slots */
+.slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.slot {
+    background: white;
+    text-align: center;
+    padding: 25px 15px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.slot h2 {
+    color: #12345a;
+}
+
+.status {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.free {
+    color: #16a34a;
+}
+
+.occupied {
+    color: #dc2626;
+}
+
+button {
+    background: #12345a;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+/* Parking map */
+.map {
+    background: white;
+    margin-top: 30px;
+    padding: 25px 15px;
+    text-align: center;
+    border-radius: 12px;
+}
+
+.parking-layout {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+.map-slot {
+    min-width: 110px;
+    padding: 22px 12px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.map-free {
+    background: #dcfce7;
+    color: #166534;
+    border: 2px solid #16a34a;
+}
+
+.map-occupied {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 2px solid #dc2626;
+}
+
+#message {
+    font-weight: bold;
+    color: #12345a;
+    margin-top: 20px;
+}
+
+footer {
+    background: #12345a;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>SMART PARKING SLOT DETECTOR</h1>
+    <p>Smart Parking | Easy Parking | Save Time</p>
+</header>
+
+<div class="container">
+
+    <div class="summary">
+        <h2>Parking Availability</h2>
+        <h1 id="available">2 Slots Available</h1>
+        <p>Total Parking Slots: 3</p>
+    </div>
+
+    <h2>Available Parking Slots</h2>
+
+    <div class="slots">
+
+        <!-- Slot 1 -->
+        <div class="slot">
+            <h2>Slot 1</h2>
+            <p class="status free" id="status1">
+                ● FREE
+            </p>
+            <button id="button1" onclick="bookSlot(1)">
+                Book Now
+            </button>
+        </div>
+
+        <!-- Slot 2 -->
+        <div class="slot">
+            <h2>Slot 2</h2>
+            <p class="status free" id="status2">
+                ● FREE
+            </p>
+            <button id="button2" onclick="bookSlot(2)">
+                Book Now
+            </button>
+        </div>
+
+        <!-- Slot 3 -->
+        <div class="slot">
+            <h2>Slot 3</h2>
+            <p class="status occupied" id="status3">
+                ● OCCUPIED
+            </p>
+            <button disabled>
+                Not Available
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Parking Guidance Map -->
+    <div class="map">
+
+        <h2>Parking Guidance Map</h2>
+
+        <p>Choose your available parking slot</p>
+
+        <div class="parking-layout">
+
+            <div class="map-slot map-free" id="map1">
+                Slot 1<br>FREE
+            </div>
+
+            <div class="map-slot map-free" id="map2">
+                Slot 2<br>FREE
+            </div>
+
+            <div class="map-slot map-occupied" id="map3">
+                Slot 3<br>OCCUPIED
+            </div>
+
+        </div>
+
+        <p>ENTRY → PARKING AREA → EXIT</p>
+
+        <p id="message">
+            Welcome! Please select a free parking slot.
+        </p>
+
+    </div>
+
+</div>
+
+<footer>
+    <p>Smart Parking Slot Detector</p>
+    <p>Developed by Innovative Spark</p>
+</footer>
+
+<script>
+
+// Initial booking status
+let booked = [false, false, false];
+
+// Booking function
+function bookSlot(slot) {
+
+    if (booked[slot - 1]) {
+        return;
+    }
+
+    // Mark selected slot as booked
+    booked[slot - 1] = true;
+
+    // Change slot status
+    document.getElementById("status" + slot).innerHTML =
+        "● BOOKED";
+
+    document.getElementById("status" + slot).className =
+        "status occupied";
+
+    // Disable booking button
+    document.getElementById("button" + slot).innerHTML =
+        "Booked";
+
+    document.getElementById("button" + slot).disabled =
+        true;
+
+    // Update parking map
+    document.getElementById("map" + slot).innerHTML =
+        "Slot " + slot + "<br>BOOKED";
+
+    document.getElementById("map" + slot).className =
+        "map-slot map-occupied";
+
+    // Booking confirmation
+    document.getElementById("message").innerHTML =
+        "Booking Successful! Your Slot " + slot + " is confirmed.";
+
+    // Update available slot count
+    updateAvailability();
+}
+
+// Availability function
+function updateAvailability() {
+
+    let count = 0;
+
+    for (let i = 0; i < 2; i++) {
+
+        if (booked[i] == false) {
+            count++;
+        }
+
+    }
+
+    document.getElementById("available").innerHTML =
+        count + " Slots Available";
+}
+
+</script>
+
+</body>
+</html>
